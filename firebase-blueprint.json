@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User reading, riwayah, script, language, and memorization goal preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "language": { "type": "string", "enum": ["ar", "fr", "en"], "description": "Active UI language code." },
+        "riwayah": { "type": "string", "enum": ["HAFS", "WARSH"], "description": "Preferred Quranic recitation transmission." },
+        "scriptStyle": { "type": "string", "enum": ["UTHMANI", "MAGHRIBI"], "description": "Preferred Mushaf script presentation." },
+        "dailyGoalAyahs": { "type": "integer", "description": "Daily target verses for memorization/review (1-200)." },
+        "streakDays": { "type": "integer", "description": "Consecutive study days." },
+        "preferredReciterId": { "type": "string", "description": "Selected reciter identifier." },
+        "contentVersion": { "type": "string", "description": "Tracked local/cloud Quran content version." },
+        "displayName": { "type": "string", "description": "Optional user display name." },
+        "email": { "type": "string", "description": "Optional owner email (strictly owner-isolated)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update." }
+      },
+      "required": ["userId", "language", "riwayah", "scriptStyle", "dailyGoalAyahs", "streakDays", "preferredReciterId", "contentVersion", "createdAt", "updatedAt"]
+    },
+    "VerseProgressRecord": {
+      "title": "VerseProgressRecord",
+      "description": "SM-2 spaced repetition memorization mastery record for a single verse.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "surahNumber": { "type": "integer", "description": "Surah number (1-114)." },
+        "ayahNumber": { "type": "integer", "description": "Ayah number within the surah." },
+        "juzNumber": { "type": "integer", "description": "Juz number (1-30)." },
+        "hizbNumber": { "type": "integer", "description": "Hizb number (1-60)." },
+        "rubNumber": { "type": "integer", "description": "Rub el Hizb quarter number (1-240)." },
+        "masteryScore": { "type": "integer", "description": "Mastery score from 0 to 100." },
+        "easeFactor": { "type": "number", "description": "SM-2 ease factor (1.3-4.0)." },
+        "intervalDays": { "type": "integer", "description": "Days until next scheduled review." },
+        "repetitions": { "type": "integer", "description": "Successful consecutive reviews." },
+        "lapses": { "type": "integer", "description": "Number of forgotten/reset reviews." },
+        "nextReviewEpochMs": { "type": "integer", "description": "Scheduled next review time in epoch milliseconds." },
+        "lastReviewedEpochMs": { "type": "integer", "description": "Last review time in epoch milliseconds." },
+        "status": { "type": "string", "enum": ["NEW", "LEARNING", "REVIEW", "MASTERED"], "description": "Memorization lifecycle status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update." }
+      },
+      "required": ["userId", "surahNumber", "ayahNumber", "juzNumber", "hizbNumber", "rubNumber", "masteryScore", "easeFactor", "intervalDays", "repetitions", "lapses", "nextReviewEpochMs", "lastReviewedEpochMs", "status", "createdAt", "updatedAt"]
+    },
+    "BookmarkRecord": {
+      "title": "BookmarkRecord",
+      "description": "User verse bookmark and optional private study note.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "surahNumber": { "type": "integer", "description": "Surah number (1-114)." },
+        "ayahNumber": { "type": "integer", "description": "Ayah number within the surah." },
+        "riwayah": { "type": "string", "enum": ["HAFS", "WARSH"], "description": "Active riwayah when bookmarked." },
+        "note": { "type": "string", "description": "Optional user note (max 1000 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update." }
+      },
+      "required": ["userId", "surahNumber", "ayahNumber", "riwayah", "createdAt", "updatedAt"]
+    },
+    "ScholarlyValidationRecord": {
+      "title": "ScholarlyValidationRecord",
+      "description": "Human review/validation log entry flagging religious content for verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Reviewer Firebase Auth UID." },
+        "surahNumber": { "type": "integer", "description": "Surah number (1-114)." },
+        "ayahNumber": { "type": "integer", "description": "Ayah number within the surah." },
+        "contentType": { "type": "string", "enum": ["ARABIC_TEXT", "TRANSLATION", "TAFSIR", "AUDIO_SYNC"], "description": "Type of religious content reviewed." },
+        "reviewStatus": { "type": "string", "enum": ["PENDING", "FLAGGED", "VERIFIED"], "description": "Validation status." },
+        "comment": { "type": "string", "description": "Optional reviewer note or reference." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update." }
+      },
+      "required": ["userId", "surahNumber", "ayahNumber", "contentType", "reviewStatus", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user preferences and study metadata."
+    },
+    "/users/{userId}/progress/{verseKey}": {
+      "schema": { "$ref": "#/entities/VerseProgressRecord" },
+      "description": "Owner-isolated SM-2 memorization progress per verse."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkRecord" },
+      "description": "Owner-isolated verse bookmarks and study notes."
+    },
+    "/users/{userId}/validations/{validationId}": {
+      "schema": { "$ref": "#/entities/ScholarlyValidationRecord" },
+      "description": "Owner-isolated human content validation logs."
+    }
+  }
+}

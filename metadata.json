@@ -1,0 +1,6 @@
+{
+  "name": "Ayati",
+  "description": "Application trilingue (AR/FR/EN) de lecture, d'étude scientifique et de mémorisation intelligente du Saint Coran (Hafs & Warsh, Uthmani & Maghribi).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
